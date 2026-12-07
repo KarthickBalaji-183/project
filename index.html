@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAYER SYSTEM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- SYSTEM NOTIFICATIONS CONTAINER -->
+    <div id="notification-area" class="notification-area" aria-live="polite"></div>
+
+    <!-- LOGIN SECTION -->
+    <section id="login-section" class="system-panel">
+        <div class="system-header">
+            <img src="assets/images/system-crest.svg" alt="Player System Crest" class="system-crest">
+            <div>
+                <p class="system-tag">[ SYSTEM NOTIFICATION ]</p>
+                <h1>PLAYER SYSTEM</h1>
+            </div>
+        </div>
+
+        <p class="login-dialogue">"Log in before your heart stops."</p>
+
+        <form id="login-form" onsubmit="event.preventDefault(); login();">
+            <label class="field-label" for="username">USERNAME</label>
+            <input type="text" id="username" placeholder="Enter Username" autocomplete="username">
+
+            <label class="field-label" for="password">PASSWORD</label>
+            <input type="password" id="password" placeholder="Enter Password" autocomplete="current-password">
+
+            <button type="submit" id="login-button" class="primary-btn">LOGIN</button>
+        </form>
+
+        <p id="login-message" class="status-message" role="alert"></p>
+
+        <div class="auth-notice">
+            <p><strong>Testing Account:</strong> Username <code>tester</code> / Password <code>1234</code> (temporary in-memory session only — cleared on logout or refresh).</p>
+            <p><strong>Development Notice:</strong> Local accounts use browser LocalStorage with non-plaintext password verification for development only and are not production authentication.</p>
+        </div>
+    </section>
+
+    <!-- CATEGORY SELECTION -->
+    <section id="category-section" class="system-panel" hidden>
+        <p class="system-tag">[ SYSTEM INITIALIZATION ]</p>
+        <h1>PLAYER CATEGORY</h1>
+        <p class="subtitle">Choose the home workout path that fits you best right now. No gym equipment required.</p>
+
+        <div class="category-buttons">
+            <button type="button" class="category-btn" onclick="selectCategory('Beginner')">Beginner</button>
+            <button type="button" class="category-btn" onclick="selectCategory('Intermediate')">Intermediate</button>
+            <button type="button" class="category-btn" onclick="selectCategory('Adaptive')">Adaptive</button>
+        </div>
+    </section>
+
+    <!-- PLAYER DASHBOARD -->
+    <section id="dashboard-section" class="system-panel" hidden>
+        <div class="dashboard-topbar">
+            <div class="system-header compact">
+                <img src="assets/images/system-crest.svg" alt="Player System Crest" class="system-crest small">
+                <div>
+                    <p class="system-tag">[ STATUS WINDOW ]</p>
+                    <h1>PLAYER STATUS</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" id="sound-toggle" class="secondary-btn small-btn" onclick="toggleSound()">SOUND: ON</button>
+                <button type="button" id="logout-button" class="danger-btn small-btn" onclick="logout()">LOGOUT</button>
+            </div>
+        </div>
+
+        <p id="testing-banner" class="testing-banner" hidden>
+            TESTING MODE ACTIVE — Progress exists in memory only and is cleared on logout or page refresh.
+        </p>
+
+        <!-- PLAYER STATUS PANEL -->
+        <div class="status-card">
+            <div class="status-top">
+                <div>
+                    <p class="status-label">PLAYER</p>
+                    <h2 id="player-name">PLAYER</h2>
+                </div>
+                <div class="rank-badge" id="player-rank">E Rank</div>
+            </div>
+
+            <div class="status-grid">
+                <div class="stat-item">
+                    <span class="stat-label">LEVEL</span>
+                    <span class="stat-value" id="player-level">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">XP</span>
+                    <span class="stat-value"><span id="player-xp">0</span> / <span id="player-xp-max">100</span></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">SESSIONS</span>
+                    <span class="stat-value" id="player-sessions">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">CATEGORY</span>
+                    <span class="stat-value" id="player-category">Beginner</span>
+                </div>
+            </div>
+
+            <div class="xp-bar-wrap" aria-label="XP progress">
+                <div class="xp-bar-fill" id="xp-bar-fill"></div>
+            </div>
+        </div>
+
+        <!-- PENALTY / RECOVERY QUEST (SHOWN AFTER 48 HOURS ABSENCE) -->
+        <div id="penalty-quest-box" class="quest-box penalty-box" hidden>
+            <div class="quest-header">
+                <h2>PENALTY QUEST: RECOVERY QUEST</h2>
+                <span class="quest-badge warning" id="penalty-status">ACTIVE</span>
+            </div>
+            <p id="penalty-description"></p>
+            <p class="quest-reward">Reward: +<span id="penalty-reward">20</span> XP</p>
+            <button type="button" id="complete-penalty-btn" class="primary-btn" onclick="completePenaltyQuest()">
+                COMPLETE RECOVERY QUEST
+            </button>
+        </div>
+
+        <!-- QUESTS GRID -->
+        <div class="quests-grid">
+            <!-- DAILY QUEST -->
+            <div class="quest-box">
+                <div class="quest-header">
+                    <h2>DAILY QUEST</h2>
+                    <span class="quest-badge" id="daily-quest-status">ACTIVE</span>
+                </div>
+                <p class="quest-sub" id="daily-quest-title">GETTING READY TO BECOME STRONGER</p>
+                <ul id="daily-quest-list"></ul>
+                <p class="quest-reward">Reward: +<span id="daily-quest-reward">50</span> XP</p>
+            </div>
+
+            <!-- MISSION QUEST -->
+            <div class="quest-box">
+                <div class="quest-header">
+                    <h2>MISSION QUEST</h2>
+                    <span class="quest-badge" id="mission-status">ACTIVE</span>
+                </div>
+                <p class="quest-sub" id="mission-name">Loading Mission...</p>
+                <p id="mission-description"></p>
+                <p class="quest-reward">Reward: +<span id="mission-reward">30</span> XP</p>
+            </div>
+        </div>
+
+        <!-- WORKOUT SYSTEM -->
+        <div class="workout-box">
+            <div class="quest-header">
+                <h2>WORKOUT SYSTEM</h2>
+                <span class="quest-badge" id="workout-progress-badge">READY</span>
+            </div>
+
+            <!-- PRE-WORKOUT GUIDANCE -->
+            <div id="pre-workout-panel">
+                <div class="guidance-box">
+                    <h3>WARM-UP GUIDANCE</h3>
+                    <ul id="warmup-list"></ul>
+                </div>
+
+                <div class="pace-row">
+                    <p id="workout-summary-text" class="workout-summary"></p>
+                    <button type="button" id="gentle-toggle-btn" class="secondary-btn small-btn" onclick="toggleGentleMode()">
+                        GENTLE PACE: OFF
+                    </button>
+                </div>
+
+                <button type="button" id="start-workout-btn" class="primary-btn full-width" onclick="startWorkout()">
+                    START WORKOUT
+                </button>
+            </div>
+
+            <!-- ACTIVE SINGLE-EXERCISE VIEW -->
+            <div id="active-workout-panel" hidden>
+                <div class="exercise-progress-bar">
+                    <span id="exercise-step-label">Exercise 1/4</span>
+                    <span id="set-step-label">Set 1/2</span>
+                </div>
+
+                <div class="active-exercise-card">
+                    <h3 id="exercise-title">Exercise 1: Marching in Place</h3>
+                    <p class="exercise-meta" id="exercise-meta">2 Sets × 12 Reps</p>
+
+                    <div class="instructions-grid">
+                        <div class="instruction-item">
+                            <strong>Starting Position</strong>
+                            <p id="inst-start"></p>
+                        </div>
+                        <div class="instruction-item">
+                            <strong>How to Perform</strong>
+                            <p id="inst-move"></p>
+                        </div>
+                        <div class="instruction-item">
+                            <strong>Correct Form</strong>
+                            <p id="inst-form"></p>
+                        </div>
+                        <div class="instruction-item">
+                            <strong>Safety Instructions</strong>
+                            <p id="inst-safety"></p>
+                        </div>
+                    </div>
+
+                    <div class="alternative-box">
+                        <strong>Easier Alternative:</strong>
+                        <span id="inst-alternative"></span>
+                    </div>
+                </div>
+
+                <p id="workout-message" class="status-message"></p>
+                <h3 id="rest-timer" class="rest-timer"></h3>
+
+                <div class="workout-actions">
+                    <button type="button" id="rest-button" class="primary-btn" onclick="handleRestClick()">
+                        REST
+                    </button>
+                    <button type="button" id="pause-workout-btn" class="secondary-btn" onclick="pauseWorkout()">
+                        STOP &amp; REST EARLY
+                    </button>
+                </div>
+            </div>
+
+            <!-- POST-WORKOUT COOL-DOWN -->
+            <div id="cooldown-panel" hidden>
+                <p id="session-complete-message" class="status-message">
+                    Session complete! Great work listening to your body.
+                </p>
+                <div class="guidance-box">
+                    <h3>COOL-DOWN GUIDANCE</h3>
+                    <ul id="cooldown-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECOVERY SYSTEM -->
+        <div class="quest-box">
+            <div class="quest-header">
+                <h2>RECOVERY STATUS</h2>
+                <span class="quest-badge" id="recovery-badge">READY</span>
+            </div>
+            <p id="recovery-status">Ready for your next home workout session.</p>
+            <p class="recovery-note">Waiting 24 hours supports safe recovery. Waiting longer than 24 hours is always allowed.</p>
+            <button type="button" id="next-session-btn" class="primary-btn" onclick="startNextSession()" hidden>
+                START NEXT SESSION
+            </button>
+        </div>
+
+        <!-- ACHIEVEMENTS -->
+        <div class="quest-box">
+            <h2>ACHIEVEMENTS</h2>
+            <div id="achievements-list" class="achievements-grid"></div>
+        </div>
+
+        <!-- WORKOUT HISTORY -->
+        <div class="quest-box">
+            <h2>WORKOUT HISTORY</h2>
+            <div id="history-list" class="history-list">
+                <p class="muted-text">No completed sessions yet.</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
